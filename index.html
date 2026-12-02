@@ -65,6 +65,7 @@
     .crm-picker-btn:hover { background: #5a1a90; }
     .crm-sheet-link { font-size: 13px; color: #6a25a0; border: 1px solid #6a25a0; border-radius: 6px; padding: 8px 14px; text-decoration: none; font-weight: 600; }
     .crm-sheet-link:hover { background: #f9f3ff; }
+    .crm-landing-btn { background: transparent; cursor: pointer; font-family: inherit; }
     .crm-client-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 25px; }
     .crm-client-card { border: 2px solid #e0e0e0; border-radius: 10px; padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 14px; background: white; transition: all 0.2s; }
     .crm-client-card:hover, .crm-client-card.selected { border-color: #6a25a0; background: #f9f3ff; }
@@ -278,7 +279,10 @@
     <div id="crm-section" class="section">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
         <button id="crmPickerBtn" class="crm-picker-btn" onclick="openModal('crmPickModal')">Market Leaders &#9662;</button>
-        <a id="crmEditLink" class="crm-sheet-link" href="#" target="_blank" rel="noopener" style="display: none;">Google Sheet Link</a>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <a id="crmEditLink" class="crm-sheet-link" href="#" target="_blank" rel="noopener" style="display: none;">Google Sheet Link</a>
+          <button id="crmLandingBtn" class="crm-sheet-link crm-landing-btn" onclick="openLandingPage()">Landing Page</button>
+        </div>
       </div>
       <div id="crmSheetWrap"></div>
     </div>
@@ -290,6 +294,16 @@
           <button class="modal-close" onclick="closeModal('crmPickModal')">&times;</button>
         </div>
         <div id="crmClientGrid" class="crm-client-grid"></div>
+      </div>
+    </div>
+
+    <div id="landingPickModal" class="modal" onclick="if (event.target === this) closeModal('landingPickModal')">
+      <div class="modal-box" style="max-width: 560px;">
+        <div class="modal-header">
+          <h2>Choose a Landing Page</h2>
+          <button class="modal-close" onclick="closeModal('landingPickModal')">&times;</button>
+        </div>
+        <div id="landingPickGrid" class="crm-client-grid"></div>
       </div>
     </div>
 
@@ -520,6 +534,7 @@
                 <option value="client_3">Dee Kay</option>
                 <option value="client_4">Nicholas</option>
                 <option value="client_8">Michelle</option>
+                <option value="client_9">Andrew</option>
               </select>
             </div>
             <div class="form-field">
@@ -564,6 +579,7 @@
                 <option value="client_3">Dee Kay</option>
                 <option value="client_4">Nicholas</option>
                 <option value="client_8">Michelle</option>
+                <option value="client_9">Andrew</option>
               </select>
             </div>
             <div class="form-field">
@@ -796,7 +812,8 @@
       client_5: { name: 'Goodman Interior', color: '#2e86c1' },
       client_6: { name: 'Linden', color: '#27ae60' },
       client_7: { name: 'Reuben', color: '#e67e22' },
-      client_8: { name: 'Michelle', color: '#e91e63' }
+      client_8: { name: 'Michelle', color: '#e91e63' },
+      client_9: { name: 'Andrew', color: '#16a085' }
     };
 
     const CLIENT_CAMPAIGNS = {
@@ -807,7 +824,8 @@
       client_5: null, // Goodman Interior - custom
       client_6: null, // Linden - custom
       client_7: null, // Reuben - custom
-      client_8: null  // Michelle - custom
+      client_8: null, // Michelle - custom
+      client_9: null  // Andrew - custom
     };
 
     const config = {
@@ -1441,7 +1459,20 @@
       client_5: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR7zqAm-fgviNRE8UY-b9AsA9xGwlpaxIXbYv00UXSZpN9-5D6lpRZBG3pOzHcwIP7pXCezjgYUQ_HG/pubhtml?widget=true&headers=false', // Goodman Interior
       client_6: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRCbc5y6-ctEmcvEq5eroRn949Lfs7teUcyOr4KXsPKbaAcngcht-HtUGx30yZeoOVhiNi9mv_MEKPy/pubhtml?widget=true&headers=false', // Linden
       client_7: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSEVACG-7PXjjak7Rk2gc9VAEg6Cf55KK3hgXWo-PUI-k_MXHRcqwIW6nmiA9DTCzCxP0UOY6gHfCnD/pubhtml?widget=true&headers=false', // Reuben
-      client_8: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS1iMbSgevPgAARdG7GnaWsBWpzisPhSfBmIOgFNk6iM1ax3cFSDsNqXBnGkb69jbCEXGhX71WmKe_l/pubhtml?widget=true&headers=false' // Michelle
+      client_8: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS1iMbSgevPgAARdG7GnaWsBWpzisPhSfBmIOgFNk6iM1ax3cFSDsNqXBnGkb69jbCEXGhX71WmKe_l/pubhtml?widget=true&headers=false', // Michelle
+      client_9: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQYDBps902bjpIaYGCXfhxjW0TA7vmQGdhlAP_f0nqc4tGg654JlO_1zSzOAtmm9lnvaTBQ-H6qxmxE/pubhtml?widget=true&headers=false' // Andrew
+    };
+
+    // Landing pages per client. A client with several entries gets a picker.
+    const CRM_LANDING_PAGES = {
+      client_3: [{ label: 'Dee Kay', url: 'https://www.traderdeekay.com/' }],
+      client_4: [{ label: 'Estate Planning Seminar', url: 'https://elysiumadvisory.co/estateplanningseminar' }],
+      client_5: [{ label: 'Goodman Interior', url: 'https://ad.goodmaninterior.com/' }],
+      client_6: [
+        { label: 'Balance Flat', url: 'https://balance-flat.hypehomes.sg/' },
+        { label: 'Landed', url: 'https://landed.hypehomes.sg/' }
+      ],
+      client_7: [{ label: 'Reuben', url: 'https://becomeamarketleader.com/career-switch-webinar' }]
     };
 
     // Editable Google Sheets links (opened in a new tab for editing)
@@ -1453,7 +1484,8 @@
       client_5: 'https://docs.google.com/spreadsheets/d/1fe3cgQYZ5Hh2qen366F_4RgHNJ_bqN9K5XuXGXyjNC4/edit?gid=0#gid=0', // Goodman Interior
       client_6: 'https://docs.google.com/spreadsheets/d/1ZEhZLHTYEMva4JTgvWTZUCkMMAdoZ_gUaCt1cye0NmM/edit?gid=2038051589#gid=2038051589', // Linden
       client_7: 'https://docs.google.com/spreadsheets/d/1MtIcQVFH6H3Qkc_iD9_5RiOftuXZ2QJKysvzuLHoWl8/edit?gid=228519116#gid=228519116', // Reuben
-      client_8: 'https://docs.google.com/spreadsheets/d/1j8vHIXF_tx4fpLANFqnHO4so6nbav0wudU33xNVQgkI/edit?gid=0#gid=0' // Michelle
+      client_8: 'https://docs.google.com/spreadsheets/d/1j8vHIXF_tx4fpLANFqnHO4so6nbav0wudU33xNVQgkI/edit?gid=0#gid=0', // Michelle
+      client_9: 'https://docs.google.com/spreadsheets/d/1E5fvEJ0eCQk6gXV60FHvtUnbDJuPQkW0N234sldMJrU/edit?gid=0#gid=0' // Andrew
     };
 
     const CRM_CLIENTS = Object.keys(CLIENTS).map(id => ({ id, ...CLIENTS[id] }));
@@ -1499,6 +1531,30 @@
       iframe.title = 'CRM sheet';
       iframe.style.cssText = 'width: 100%; height: calc(100vh - 200px); min-height: 700px; border: 1px solid #e0e0e0; border-radius: 6px;';
       wrap.appendChild(iframe);
+    }
+
+    function openLandingPage() {
+      const clientId = crmSelectedClient;
+      const pages = CRM_LANDING_PAGES[clientId];
+      const clientName = CLIENTS[clientId].name;
+      if (!pages || pages.length === 0) {
+        showNotification('Landing Page', `No landing page set for ${clientName} yet.`, 'error');
+        return;
+      }
+      if (pages.length === 1) {
+        window.open(pages[0].url, '_blank', 'noopener');
+        return;
+      }
+      document.getElementById('landingPickGrid').innerHTML = pages.map(p => `
+        <div class="crm-client-card" onclick="selectLandingPage('${p.url}')">
+          <span class="crm-client-name">${p.label}</span>
+        </div>`).join('');
+      openModal('landingPickModal');
+    }
+
+    function selectLandingPage(url) {
+      closeModal('landingPickModal');
+      window.open(url, '_blank', 'noopener');
     }
 
     function switchTab(tab) {
